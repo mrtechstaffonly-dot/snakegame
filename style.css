@@ -1,0 +1,289 @@
+/* =====================================================
+   style.css  –  Snake Game Styles
+   ===================================================== */
+
+/* ── 1. Google Font import ── */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Syne:wght@400;700&display=swap');
+
+/* ── 2. CSS Variables (easy theming) ── */
+:root {
+  --bg:           #0d0f1a;        /* page background            */
+  --board-bg:     #111420;        /* game board background      */
+  --board-border: #2a2f4a;        /* board border colour        */
+  --cell-size:    22px;           /* size of each grid cell     */
+  --cols:         25;             /* must match COLS in JS      */
+  --rows:         20;             /* must match ROWS in JS      */
+
+  --snake-head:   #39ff99;        /* bright green head          */
+  --snake-body:   #1adb77;        /* slightly darker body       */
+  --snake-border: #0b9950;        /* body segment border        */
+  --food-color:   #ff4d6d;        /* food dot colour            */
+  --food-glow:    rgba(255,77,109,0.55);
+
+  --accent:       #39ff99;
+  --text-light:   #e2e8f0;
+  --text-dim:     #8892aa;
+
+  --overlay-bg:   rgba(10, 12, 22, 0.92);
+
+  --font-pixel:   'Press Start 2P', monospace;
+  --font-body:    'Syne', sans-serif;
+}
+
+/* ── 3. Reset & Base ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Subtle scanline texture for retro depth */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.015) 2px,
+    rgba(255,255,255,0.015) 4px
+  );
+}
+
+/* ── 4. Top Bar ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--board-border);
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.game-title {
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(57,255,153,0.6);
+}
+
+/* Score box on the right */
+.score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.score-label {
+  font-family: var(--font-pixel);
+  font-size: 0.42rem;
+  color: var(--text-dim);
+  letter-spacing: 3px;
+}
+
+.score-value {
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(57,255,153,0.7);
+  /* Smooth number transitions */
+  transition: transform 0.1s ease;
+}
+
+/* Quick "pop" animation when score changes */
+.score-value.pop {
+  transform: scale(1.35);
+}
+
+/* ── 5. Main Layout ── */
+.main-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+/* Wrapper holds the board + overlay stacked on top of each other */
+.board-wrapper {
+  position: relative;
+  /* Board dimensions = cols × cell-size */
+  width:  calc(var(--cols) * var(--cell-size));
+  height: calc(var(--rows) * var(--cell-size));
+}
+
+/* ── 6. Game Board ── */
+.game-board {
+  width:  100%;
+  height: 100%;
+  background-color: var(--board-bg);
+  border: 2px solid var(--board-border);
+  border-radius: 6px;
+  /* Subtle inner glow so the board looks "lit" */
+  box-shadow:
+    0 0 0 1px rgba(57,255,153,0.08),
+    0 0 40px rgba(57,255,153,0.06),
+    inset 0 0 60px rgba(0,0,0,0.4);
+  /* CSS grid is set via JS using --cols and --rows */
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  grid-template-rows:    repeat(var(--rows), var(--cell-size));
+  overflow: hidden;
+}
+
+/* ── 7. Grid Cells ── */
+.cell {
+  width:  var(--cell-size);
+  height: var(--cell-size);
+}
+
+/* Snake head */
+.cell.head {
+  background-color: var(--snake-head);
+  border-radius: 5px;
+  box-shadow: 0 0 8px rgba(57,255,153,0.9), 0 0 16px rgba(57,255,153,0.4);
+  position: relative;
+  z-index: 2;
+}
+
+/* Snake body segments */
+.cell.snake {
+  background-color: var(--snake-body);
+  border: 1px solid var(--snake-border);
+  border-radius: 3px;
+}
+
+/* Food dot */
+.cell.food {
+  background-color: var(--food-color);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--food-glow), 0 0 18px var(--food-glow);
+  /* Gentle pulse so the food is easy to spot */
+  animation: foodPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes foodPulse {
+  from { transform: scale(0.78); }
+  to   { transform: scale(1.0);  }
+}
+
+/* ── 8. Overlay (start / game-over screen) ── */
+.overlay {
+  position: absolute;
+  inset: 0;                       /* covers the entire board    */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-bg);
+  border-radius: 6px;
+  backdrop-filter: blur(3px);
+  transition: opacity 0.3s ease;
+  z-index: 5;
+}
+
+/* Hidden state – added by JS when game is running */
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Card inside the overlay */
+.overlay-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 32px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(57,255,153,0.18);
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  /* Slide up on reveal */
+  animation: cardReveal 0.4s ease forwards;
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.overlay-icon {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.overlay-title {
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  color: var(--accent);
+  text-shadow: 0 0 14px rgba(57,255,153,0.7);
+  letter-spacing: 2px;
+}
+
+/* "Game Over" state turns the title red */
+.overlay-title.gameover {
+  color: #ff4d6d;
+  text-shadow: 0 0 14px rgba(255,77,109,0.7);
+}
+
+.overlay-sub {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+/* ── 9. Play / Restart Button ── */
+.btn-play {
+  margin-top: 6px;
+  padding: 12px 36px;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: #0d0f1a;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  box-shadow: 0 0 18px rgba(57,255,153,0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-play:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 28px rgba(57,255,153,0.75);
+}
+
+.btn-play:active {
+  transform: scale(0.97);
+}
+
+/* ── 10. Responsive tweaks ── */
+@media (max-width: 620px) {
+  :root {
+    --cell-size: 14px;
+  }
+
+  .game-title {
+    font-size: 0.55rem;
+  }
+
+  .overlay-title {
+    font-size: 0.72rem;
+  }
+
+  .btn-play {
+    font-size: 0.5rem;
+    padding: 10px 24px;
+  }
+}

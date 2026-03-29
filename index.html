@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake Game</title>
+  <!-- Link to our external stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── TOP BAR ── -->
+  <header class="top-bar">
+    <span class="game-title">🐍 Snake</span>
+    <!-- Score display – updated by JavaScript -->
+    <div class="score-box">
+      <span class="score-label">SCORE</span>
+      <span class="score-value" id="scoreDisplay">0</span>
+    </div>
+  </header>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+
+    <!-- The game board: a grid of cells drawn by JavaScript -->
+    <div class="board-wrapper">
+      <div id="gameBoard" class="game-board"></div>
+
+      <!-- Overlay shown before the game starts and after Game Over -->
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <!-- Icon changes between start and game-over states -->
+          <div class="overlay-icon" id="overlayIcon">🐍</div>
+          <h1 class="overlay-title" id="overlayTitle">Snake</h1>
+          <p  class="overlay-sub"  id="overlaySub">Use arrow keys to move</p>
+          <!-- Single button handles both Play and Restart -->
+          <button class="btn-play" id="actionBtn">Play</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Link to our game logic script (loaded after DOM is ready) -->
+  <script src="script.js"></script>
+</body>
+</html>
